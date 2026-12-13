@@ -42,6 +42,10 @@ You are allowed to live your life while you wait.
 - Close: "You are allowed to live your life while you wait."
 - CTA: Comment WATCH → episode link
 
+## Notes from the user
+- This is the **second** two-week-wait (2WW) piece the user is inspired by.
+- They want a **different format** from the earlier 2WW content already made with Claude, so don't reuse that layout.
+
 ## To do when the MacBook is connected
 1. Run this through the IG content generator from the previous chat (same format/settings as last time).
 2. Review output, then mark this item DONE.
