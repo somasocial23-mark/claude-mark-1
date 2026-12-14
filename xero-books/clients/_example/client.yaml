@@ -1,0 +1,10 @@
+# SAMPLE CLIENT: fake data, safe to play with. Copy the shape for real clients
+# with: python -m books init-client <code>
+name: Example Cafe Group Pte Ltd
+xero_tenant_id: null          # set by: python -m books connect <client>
+base_currency: SGD
+gst_registered: true
+approval_limit: 10000         # flags bills just under this
+round_amount_threshold: 5000  # flags round amounts at or above this
+stale_days: 60                # flags invoices older than this
+publish_status: DRAFT         # DRAFT or SUBMITTED (awaiting approval). Never AUTHORISED.

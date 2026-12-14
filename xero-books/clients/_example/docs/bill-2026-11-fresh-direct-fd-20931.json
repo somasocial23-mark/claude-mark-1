@@ -1,0 +1,24 @@
+{
+  "id": "bill-2026-11-fresh-direct-fd-20931",
+  "type": "bill",
+  "source_file": "files/7be01d44-fresh-direct-fd20931.pdf",
+  "source_pages": [1],
+  "supplier": {"name": "Fresh Direct Produce Pte Ltd", "gst_reg_no": "201512345K", "bank_account": "DBS 012-345678-9"},
+  "invoice_number": "FD-20931",
+  "invoice_date": "2026-11-08",
+  "due_date": "2026-12-08",
+  "currency": "SGD",
+  "lines": [
+    {"description": "Vegetables and fruit, weekly delivery x4", "quantity": 4, "unit_amount": 205.00,
+     "net": 820.00, "gst": 73.80, "account_code": "310", "tax_type": "INPUT", "confidence": "high",
+     "reason": "Known supplier; produce", "source_page": 1},
+    {"description": "Misc charge", "quantity": 1, "unit_amount": 45.00,
+     "net": 45.00, "gst": 4.05, "account_code": "310", "tax_type": "INPUT", "confidence": "low",
+     "reason": "Invoice only says 'Misc charge'. Could be delivery (310) or crate deposit (asset). Need the delivery note.", "source_page": 1}
+  ],
+  "totals": {"net": 865.00, "gst": 77.85, "total": 942.85},
+  "suggested": [{"account_code": "310", "tax_type": "INPUT"}, {"account_code": "310", "tax_type": "INPUT"}],
+  "extraction_notes": [],
+  "unreadable_fields": [],
+  "status": "extracted"
+}

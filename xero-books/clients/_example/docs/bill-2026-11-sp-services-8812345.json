@@ -1,0 +1,21 @@
+{
+  "id": "bill-2026-11-sp-services-8812345",
+  "type": "bill",
+  "source_file": "files/0f3a9c21-sp-services-nov.pdf",
+  "source_pages": [1, 2],
+  "supplier": {"name": "SP Services Ltd", "gst_reg_no": "M2-8001234-5"},
+  "invoice_number": "8812345",
+  "invoice_date": "2026-11-03",
+  "due_date": "2026-11-24",
+  "currency": "SGD",
+  "lines": [
+    {"description": "Electricity & water, Tanjong Pagar outlet, Oct 2026", "quantity": 1, "unit_amount": 412.84,
+     "net": 412.84, "gst": 37.16, "account_code": "445", "tax_type": "INPUT", "confidence": "high",
+     "reason": "Known supplier; default account 445", "source_page": 1}
+  ],
+  "totals": {"net": 412.84, "gst": 37.16, "total": 450.00},
+  "suggested": [{"account_code": "445", "tax_type": "INPUT"}],
+  "extraction_notes": [],
+  "unreadable_fields": [],
+  "status": "extracted"
+}

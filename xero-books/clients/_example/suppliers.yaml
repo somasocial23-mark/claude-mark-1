@@ -1,0 +1,21 @@
+# Knowledge card: one entry per supplier. Claude proposes changes from your
+# corrections; you confirm them; git keeps the version history.
+suppliers:
+  - name: SP Services Ltd
+    aliases: [SP Group, SP SERVICES]
+    gst_reg_no: M2-8001234-5
+    default_account: "445"
+    default_tax_type: INPUT
+    notes: Utilities. One bill per outlet; put the outlet in the description.
+
+  - name: Fresh Direct Produce Pte Ltd
+    gst_reg_no: 201512345K
+    bank_account: "DBS 012-345678-9"
+    default_account: "310"
+    default_tax_type: INPUT
+    notes: Vegetables and fruit. Delivery fees go to 310 as well.
+
+  - name: Kopi Beans Trading
+    gst_reg_no: 200912345M
+    default_account: "310"
+    default_tax_type: INPUT

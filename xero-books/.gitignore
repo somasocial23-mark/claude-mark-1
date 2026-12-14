@@ -1,0 +1,12 @@
+# Real client data never goes into git. Only the fake example is tracked.
+clients/*
+!clients/_example/
+clients/_example/inbox/*
+clients/_example/files/*
+clients/_example/*.jsonl
+!clients/_example/inbox/.gitkeep
+!clients/_example/files/.gitkeep
+*.csv
+.env
+__pycache__/
+.pytest_cache/

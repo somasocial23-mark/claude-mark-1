@@ -1,0 +1,21 @@
+{
+  "id": "bill-2026-11-kopi-beans-kb-1088",
+  "type": "bill",
+  "source_file": "files/c41d0e9b-kopi-beans-kb1088.pdf",
+  "source_pages": [1],
+  "supplier": {"name": "Kopi Beans Trading", "gst_reg_no": "200912345M"},
+  "invoice_number": "KB-1088",
+  "invoice_date": "2026-11-12",
+  "due_date": "2026-12-12",
+  "currency": "SGD",
+  "lines": [
+    {"description": "Arabica house blend 1kg x 60", "quantity": 60, "unit_amount": 20.00,
+     "net": 1200.00, "gst": 108.00, "account_code": "310", "tax_type": "INPUT", "confidence": "high",
+     "reason": "Known supplier; coffee beans", "source_page": 1}
+  ],
+  "totals": {"net": 1200.00, "gst": 108.00, "total": 1308.00},
+  "suggested": [{"account_code": "310", "tax_type": "INPUT"}],
+  "extraction_notes": ["Client forwarded this twice; it may already be in Xero."],
+  "unreadable_fields": [],
+  "status": "extracted"
+}

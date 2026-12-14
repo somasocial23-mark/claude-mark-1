@@ -1,0 +1,24 @@
+{
+  "id": "bank-2026-11-dbs-0123",
+  "type": "bank_statement",
+  "source_file": "files/5d2e7f10-dbs-nov-2026.pdf",
+  "bank": "DBS",
+  "account": "Current 012-3",
+  "currency": "SGD",
+  "period": {"from": "2026-11-01", "to": "2026-11-30"},
+  "opening_balance": 25000.00,
+  "closing_balance": 25922.85,
+  "pages": [
+    {"page": 1, "opening_balance": 25000.00, "closing_balance": 26817.65, "lines": [
+      {"date": "2026-11-03", "description": "GIRO SP SERVICES LTD", "payee": "SP Services Ltd", "money_out": 450.00, "balance": 24550.00},
+      {"date": "2026-11-05", "description": "NETS SETTLEMENT", "payee": "NETS", "money_in": 3210.50, "balance": 27760.50},
+      {"date": "2026-11-10", "description": "FAST PAYMENT FRESH DIRECT FD-20931", "payee": "Fresh Direct Produce", "reference": "FD-20931", "money_out": 942.85, "balance": 26817.65}
+    ]},
+    {"page": 2, "opening_balance": 26817.65, "closing_balance": 25922.85, "lines": [
+      {"date": "2026-11-15", "description": "GIRO RENT NOV TANJONG PAGAR", "payee": "Landlord", "money_out": 5000.00, "balance": 21817.65},
+      {"date": "2026-11-28", "description": "NETS SETTLEMENT", "payee": "NETS", "money_in": 4105.20, "balance": 25922.85}
+    ]}
+  ],
+  "unreadable_fields": [],
+  "status": "extracted"
+}

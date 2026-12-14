@@ -1,0 +1,9 @@
+[
+  {"Code": "090", "Name": "DBS Current Account", "Type": "BANK", "Status": "ACTIVE", "TaxType": "NONE", "Class": "ASSET"},
+  {"Code": "200", "Name": "Sales", "Type": "REVENUE", "Status": "ACTIVE", "TaxType": "OUTPUT", "Class": "REVENUE"},
+  {"Code": "310", "Name": "Cost of Goods Sold", "Type": "DIRECTCOSTS", "Status": "ACTIVE", "TaxType": "INPUT", "Class": "EXPENSE"},
+  {"Code": "445", "Name": "Utilities", "Type": "OVERHEADS", "Status": "ACTIVE", "TaxType": "INPUT", "Class": "EXPENSE"},
+  {"Code": "469", "Name": "Rent", "Type": "OVERHEADS", "Status": "ACTIVE", "TaxType": "INPUT", "Class": "EXPENSE"},
+  {"Code": "493", "Name": "Travel - National", "Type": "OVERHEADS", "Status": "ACTIVE", "TaxType": "INPUT", "Class": "EXPENSE"},
+  {"Code": "880", "Name": "Owner Drawings", "Type": "EQUITY", "Status": "ACTIVE", "TaxType": "NONE", "Class": "EQUITY"}
+]

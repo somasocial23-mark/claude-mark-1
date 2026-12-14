@@ -1,0 +1,34 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -m books status:*)",
+      "Bash(python -m books show:*)",
+      "Bash(python -m books check:*)",
+      "Bash(python -m books ingest:*)",
+      "Bash(python -m books corrections:*)",
+      "Bash(python -m books export-bank:*)",
+      "Bash(python -m books export-bills:*)",
+      "Bash(python -m pytest:*)"
+    ],
+    "ask": [
+      "Bash(python -m books publish:*)",
+      "Bash(python -m books sync:*)",
+      "Bash(python -m books reject:*)",
+      "Bash(python -m books connect:*)"
+    ],
+    "deny": [
+      "Bash(python -m books approve:*)",
+      "Bash(python -m books login:*)",
+      "Bash(python -c:*)",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "WebFetch",
+      "WebSearch",
+      "Read(~/.config/xero-books/**)",
+      "Edit(clients/*/audit.jsonl)",
+      "Edit(clients/*/corrections.jsonl)",
+      "Write(clients/*/audit.jsonl)",
+      "Write(clients/*/corrections.jsonl)"
+    ]
+  }
+}

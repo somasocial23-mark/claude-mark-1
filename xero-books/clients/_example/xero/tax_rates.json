@@ -1,0 +1,5 @@
+[
+  {"TaxType": "INPUT", "Name": "Standard-Rated Purchases", "EffectiveRate": 9.0, "Status": "ACTIVE"},
+  {"TaxType": "OUTPUT", "Name": "Standard-Rated Supplies", "EffectiveRate": 9.0, "Status": "ACTIVE"},
+  {"TaxType": "NONE", "Name": "No GST", "EffectiveRate": 0.0, "Status": "ACTIVE"}
+]
