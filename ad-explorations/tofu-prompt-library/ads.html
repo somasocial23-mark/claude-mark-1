@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>tofu – prompt library ad explorations</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --teal:#218FAE; --navy:#123B4C; --cream:#F3E6CF; --mint:#E4F4F5;
+    --orange:#E8670E; --ink:#123B4C; --muted:#5E7480; --paper:#FFFFFF; --sand:#F8F4EC;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Manrope,system-ui,sans-serif;background:#ddd;padding:40px;display:flex;flex-direction:column;gap:40px;align-items:center;color:var(--ink)}
+  .ad{width:1080px;height:1350px;position:relative;overflow:hidden;background:var(--paper)}
+  .logo{font-weight:800;font-size:56px;letter-spacing:-2px;color:var(--teal);position:absolute;top:54px;right:64px}
+  .logo::before{content:"";display:inline-block;width:9px;height:9px;background:#D9B97A;margin-right:4px;vertical-align:28px}
+  .logo.white{color:#fff}
+
+  /* ---------- A: prompt-library grid ---------- */
+  #a{padding:60px 56px}
+  #a .tag{display:inline-flex;align-items:center;gap:14px;background:var(--cream);padding:14px 24px;border-radius:10px;font-weight:800;font-size:24px;letter-spacing:1.5px;transform:rotate(-2deg)}
+  #a .tag .tick{width:34px;height:34px;border:3px solid var(--navy);border-radius:50%;display:grid;place-items:center;font-size:20px}
+  #a h1{font-size:68px;line-height:1.04;letter-spacing:-2px;font-weight:800;margin-top:34px}
+  #a h1 .hl{background:linear-gradient(transparent 58%, #F3D9A6 58%);padding:0 4px}
+  #a .pill{display:inline-block;margin-top:22px;background:var(--mint);border-radius:999px;padding:12px 28px;font-weight:700;font-size:26px}
+  #a .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:30px}
+  .tile{border:2px solid #E3E9EC;border-radius:18px;padding:0 0 16px;overflow:hidden;background:#fff}
+  .tile h3{font-size:30px;font-weight:800;padding:14px 22px;letter-spacing:-.5px}
+  .tile ul{list-style:none;padding:10px 22px 0}
+  .tile li{font-size:22px;line-height:1.35;margin-bottom:4px;padding-left:20px;position:relative}
+  .tile li::before{content:"";position:absolute;left:0;top:12px;width:8px;height:8px;background:var(--teal);border-radius:2px}
+  .tile .chk{margin:10px 22px 0;font-size:19px;font-weight:700;color:var(--teal);display:flex;gap:8px;align-items:flex-start}
+  .tile .chk span.box{flex:none;width:20px;height:20px;border:2.5px solid var(--teal);border-radius:4px;margin-top:2px}
+  .c1 h3{background:#F7E6B8}.c2 h3{background:#D9EEF0}.c3 h3{background:#F6D9B5}
+  .c4 h3{background:#DCE9DD}.c5 h3{background:#E3DDF0}.c6 h3{background:#D4E7EE}
+  #a .foot{position:absolute;left:56px;right:56px;bottom:52px;display:grid;grid-template-columns:1.05fr 1fr;gap:30px;align-items:center;border-top:2px dashed #CFDADF;padding-top:26px}
+  .cta{display:inline-flex;align-items:center;gap:16px;background:var(--teal);color:#fff;font-weight:800;font-size:32px;padding:22px 34px;border-radius:16px;box-shadow:0 6px 0 var(--navy)}
+  #a .foot .small{font-size:20px;color:var(--muted);margin-bottom:12px;font-weight:600}
+  #a .foot ul{list-style:none}
+  #a .foot li{font-size:21px;font-weight:600;margin:5px 0;padding-left:28px;position:relative}
+  #a .foot li::before{content:"+";position:absolute;left:0;color:var(--orange);font-weight:800}
+
+  /* ---------- B: counter-position ---------- */
+  #b{background:var(--navy);color:#fff;padding:72px 64px}
+  #b .kicker{font-size:34px;font-weight:600;color:#8FB3C2;text-decoration:line-through;text-decoration-color:var(--orange);text-decoration-thickness:4px;margin-top:70px}
+  #b h1{font-size:92px;line-height:1.0;letter-spacing:-3px;font-weight:800;margin-top:22px}
+  #b h1 em{font-style:normal;color:#F3D9A6}
+  #b .card{background:#fff;color:var(--ink);border-radius:22px;padding:36px 38px;margin-top:52px}
+  #b .card .num{color:var(--teal);font-weight:800;font-size:34px;margin-right:14px}
+  #b .card h2{font-size:34px;font-weight:800;letter-spacing:-.5px}
+  #b .card .prompt{background:var(--mint);border-radius:14px;padding:22px 26px;margin-top:20px;font-size:22px;line-height:1.5;position:relative;max-height:250px;overflow:hidden}
+  #b .card .prompt::after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(rgba(228,244,245,0),var(--mint))}
+  #b .card .prompt b{color:var(--teal)}
+  #b .card .trust{display:flex;gap:14px;align-items:flex-start;margin-top:22px;font-size:24px;line-height:1.4;background:#FFF5E4;border:2.5px solid var(--orange);border-radius:14px;padding:18px 22px}
+  #b .card .trust .box{flex:none;width:28px;height:28px;border:3px solid var(--orange);border-radius:5px;margin-top:3px}
+  #b .bottom{position:absolute;left:64px;right:64px;bottom:64px;display:flex;justify-content:space-between;align-items:center}
+  #b .bottom .meta{font-size:22px;color:#AFC8D2;line-height:1.5;font-weight:600}
+  #b .cta{background:#F3D9A6;color:var(--navy);box-shadow:0 6px 0 #0A2733}
+
+  /* ---------- C: honest stat hook ---------- */
+  #c{background:var(--teal);color:#fff;padding:72px 64px}
+  #c .eyebrow{font-size:24px;font-weight:700;letter-spacing:1px;opacity:.9}
+  #c h1{font-size:104px;line-height:.98;letter-spacing:-3.5px;font-weight:800;margin-top:26px}
+  #c .panel{background:#fff;color:var(--ink);border-radius:22px;padding:34px 38px;margin-top:46px}
+  #c .row{margin-bottom:22px}
+  #c .row .lbl{display:flex;justify-content:space-between;font-size:25px;font-weight:700;margin-bottom:8px}
+  #c .row .lbl span:last-child{font-size:34px;font-weight:800}
+  #c .bar{height:30px;background:var(--mint);border-radius:6px;overflow:hidden}
+  #c .bar i{display:block;height:100%}
+  #c .group{font-size:20px;font-weight:800;letter-spacing:1.2px;color:var(--muted);margin:6px 0 14px}
+  #c .sep{height:2px;background:#E3E9EC;margin:12px 0 22px}
+  #c .src{font-size:16px;color:var(--muted);margin-top:4px}
+  #c .bottom{position:absolute;left:64px;right:64px;bottom:64px}
+  #c .bottom p{font-size:30px;line-height:1.35;font-weight:600;margin-bottom:26px}
+  #c .cta{background:#fff;color:var(--navy);box-shadow:0 6px 0 var(--navy)}
+</style>
+</head>
+<body>
+
+<!-- ============ A: Prompt-library grid (the direct translation) ============ -->
+<div class="ad" id="a">
+  <div class="logo">tofu</div>
+  <div class="tag"><span class="tick">✓</span>FREE GUIDE · SINGAPORE</div>
+  <h1>12 AI prompts for accountants,<br><span class="hl">each with a check built in</span></h1>
+  <div class="pill">Paste them today. Trust what comes back.</div>
+
+  <div class="grid">
+    <div class="tile c1"><h3>Capture – 3</h3>
+      <ul><li>DBS statements → Xero CSV</li><li>Invoice pile → AP register</li><li>40 receipts → named files</li></ul>
+      <div class="chk"><span class="box"></span>Totals match to the cent</div></div>
+    <div class="tile c2"><h3>Code – 1</h3>
+      <ul><li>Bank lines → your own chart</li><li>GST code on every line</li><li>"NEEDS REVIEW" when unsure</li></ul>
+      <div class="chk"><span class="box"></span>Every low-confidence line reviewed</div></div>
+    <div class="tile c3"><h3>Check – 2</h3>
+      <ul><li>Duplicate &amp; red-flag sweep</li><li>Supplier statement vs your books</li></ul>
+      <div class="chk"><span class="box"></span>Differences add up to the gap</div></div>
+    <div class="tile c4"><h3>Review – 3</h3>
+      <ul><li>X-ray an inherited workbook</li><li>Explain the month's big movements</li><li>Catch every change, v1 vs v2</li></ul>
+      <div class="chk"><span class="box"></span>Every FACT points to a ledger line</div></div>
+    <div class="tile c5"><h3>Communicate – 2</h3>
+      <ul><li>Missing-docs WhatsApp to clients</li><li>Mgmt accounts → one-page note</li></ul>
+      <div class="chk"><span class="box"></span>Every number ticked to the report</div></div>
+    <div class="tile c6"><h3>Repeat – 1</h3>
+      <ul><li>Turn your month-end process into a reusable Claude skill or ChatGPT project</li></ul>
+      <div class="chk"><span class="box"></span>Tested on a month you've closed</div></div>
+  </div>
+
+  <div class="foot">
+    <div><div class="small">Can ChatGPT do the books? · free guide</div>
+      <span class="cta">Get the 12 prompts →</span></div>
+    <ul>
+      <li>7 traps that put client data at risk</li>
+      <li>PDPA rules + a 10-point AI policy</li>
+      <li>A 30-day plan, safe to start Monday</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============ B: Counter-position ============ -->
+<div class="ad" id="b">
+  <div class="logo white">tofu</div>
+  <div class="kicker">Another list of 100 AI prompts</div>
+  <h1>12 prompts.<br>Each one tells you<br><em>how to check it.</em></h1>
+
+  <div class="card">
+    <h2><span class="num">01</span>PDF bank statements → import file</h2>
+    <div class="prompt">You're a careful bookkeeper. Attached are DBS statements for <b>[client]</b>, <b>[period]</b>, in SGD.<br>
+      1. Extract every line: date, description, money in, money out, balance.<br>
+      2. Prove it: opening balance + money in − money out = closing balance, per page and for the whole file.<br>
+      3. If a line is unreadable or the proof fails, stop and tell me where…</div>
+    <div class="trust"><span class="box"></span><div><b>Before you trust it:</b> your totals must match the statement's own totals, to the cent.</div></div>
+  </div>
+
+  <div class="bottom">
+    <div class="meta">Free guide · Singapore edition<br>+ 7 traps · PDPA · 30-day plan</div>
+    <span class="cta">Get all 12 →</span>
+  </div>
+</div>
+
+<!-- ============ C: Honest stat hook ============ -->
+<div class="ad" id="c">
+  <div class="logo white">tofu</div>
+  <div class="eyebrow">FREE GUIDE · SINGAPORE EDITION</div>
+  <h1>Can ChatGPT<br>do the books?</h1>
+
+  <div class="panel">
+    <div class="group">TIDY, SIMPLIFIED MONTH-END TASKS</div>
+    <div class="row"><div class="lbl"><span>Claude Opus 5</span><span style="color:var(--teal)">100%</span></div><div class="bar"><i style="width:100%;background:var(--teal)"></i></div></div>
+    <div class="row"><div class="lbl"><span>Licensed CPAs (avg)</span><span>~37%</span></div><div class="bar"><i style="width:37%;background:#8FA3AB"></i></div></div>
+    <div class="sep"></div>
+    <div class="group">A REAL CLOSE, RIGHT EVERY TIME</div>
+    <div class="row" style="margin-bottom:6px"><div class="lbl"><span>Best AI model, 8 of 8 tries</span><span style="color:var(--orange)">2.6%</span></div><div class="bar"><i style="width:2.6%;background:var(--orange)"></i></div></div>
+    <div class="src">Mercor, Oct 2026 · Mercor &amp; Ramp, APEX-Accounting, Jul 2026</div>
+  </div>
+
+  <div class="bottom">
+    <p>The honest answer, plus 12 prompts you can paste today, each with the check that makes it safe.</p>
+    <span class="cta">Get the free guide →</span>
+  </div>
+</div>
+
+</body>
+</html>
