@@ -1,0 +1,8 @@
+*Code,*Name,*Type,*Tax Code,Description,Dashboard,Expense Claims,Enable Payments,Balance
+090,DBS Current Account,Bank,No GST,,Yes,No,No,24234.85
+200,Sales,Revenue,Standard-Rated Supplies,,,,,
+310,Cost of Goods Sold,Direct Costs,Standard-Rated Purchases,,,,,
+445,Utilities,Overhead,Standard-Rated Purchases,,,,,
+469,Rent,Overhead,Standard-Rated Purchases,,,,,
+493,Travel - National,Overhead,Standard-Rated Purchases,,,,,
+880,Owner Drawings,Equity,No GST,,,,,

@@ -11,6 +11,13 @@ the posting. A person approves every document. Bills reach Xero only as DRAFT.
     Sign      python -m books approve <code> <ids>           (THE PERSON runs this, never you)
     Publish   python -m books publish <code>                 (asks first; DRAFT bills only)
     Learn     you turn their corrections into rules          (skill: learn-from-corrections)
+    Month end bank reconciliation from files                 (skill: month-end-recon)
+
+**No-API mode (the default for this person):** Xero data comes from Xero's
+free exports via `books import-xero`, approved bills leave as an import CSV
+(`books export-bills`), and the bank rec runs on exported files
+(`books recon`). In this mode tax types are Xero's tax rate *names*
+(e.g. "Standard-Rated Purchases"); use them exactly as in `xero/tax_rates.json`.
 
 Run every command from this folder (`xero-books/`).
 

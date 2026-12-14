@@ -1,11 +1,12 @@
 """python -m books <command> ...   (run from the xero-books/ folder)
 
-Setup        init-client, login, connect, sync
+Setup        init-client, import-xero (no API)  |  login, connect, sync (API)
 Collect      ingest
 Check        check, status, show
 Sign         approve, reject              (a person runs these, not Claude)
 Publish      publish, export-bills, export-bank
 Learn        corrections
+Month end    recon                        (bank reconciliation from files, no API)
 """
 
 from __future__ import annotations
@@ -274,6 +275,77 @@ def cmd_corrections(a):
     print(json.dumps(pending, indent=2) if pending else "No corrections waiting to be learned.")
 
 
+# --- no-API mode: Xero's free exports ----------------------------------------------
+
+def cmd_import_xero(a):
+    """Load chart of accounts / contacts from Xero's CSV exports instead of the API."""
+    from books import xero_files as xf
+    client = _client(a)
+    if not (a.chart or a.contacts):
+        raise SystemExit("Give --chart and/or --contacts (CSV files exported from Xero).")
+    if a.chart:
+        accounts, taxes = xf.read_chart_csv(a.chart)
+        # keep any tax rate you've already corrected by hand
+        old = {t["TaxType"]: t for t in client.xero_data("tax_rates") or []}
+        taxes = [old[t["TaxType"]] if t["TaxType"] in old and not old[t["TaxType"]].get("guessed") else t for t in taxes]
+        client.save_xero_data("accounts", accounts)
+        client.save_xero_data("tax_rates", taxes)
+        print(f"  accounts   {len(accounts)}")
+        print(f"  tax rates  {len(taxes)}  (rates are guessed from the names: check xero/tax_rates.json,"
+              f" fix any wrong EffectiveRate and set \"guessed\": false)")
+        for t in taxes:
+            print(f"      {t['EffectiveRate']:>5}%  {t['Name']}{'  (guessed)' if t.get('guessed') else ''}")
+    if a.contacts:
+        contacts = xf.read_contacts_csv(a.contacts)
+        client.save_xero_data("contacts", contacts)
+        print(f"  contacts   {len(contacts)}")
+    if not client.xero_data("bills"):
+        client.save_xero_data("bills", [])
+    client.save_xero_data("synced", {"at": store.now_iso(), "source": "files"})
+    client.audit("import_xero", chart=a.chart, contacts=a.contacts)
+
+
+def cmd_recon(a):
+    from books import recon, xero_files as xf
+    client = _client(a)
+    # bank side: a Claude-extracted statement document, or the bank's CSV
+    if (client.docs / f"{a.bank}.json").exists():
+        pub.run_checks(client)
+        (_, doc), = _find(client, [a.bank])
+        if any(i["level"] == "error" for i in doc.get("issues") or []):
+            _print_doc(doc)
+            raise SystemExit("The statement's balance proof fails. Fix the extraction first.")
+        bank_side = xf.bank_lines_from_doc(doc)
+    else:
+        bank_side = xf.read_bank_csv(a.bank)
+    if a.bank_opening is not None:
+        bank_side["opening"] = D(a.bank_opening)
+    if a.bank_closing is not None:
+        bank_side["closing"] = D(a.bank_closing)
+    xero_side = xf.read_account_transactions(a.xero)
+
+    dates = [l["date"] for l in bank_side["lines"] if l["date"]]
+    p_from = xf.date(a.date_from) if a.date_from else bank_side.get("from") or (min(dates) if dates else None)
+    p_to = xf.date(a.date_to) if a.date_to else bank_side.get("to") or (max(dates) if dates else None)
+    if not (p_from and p_to):
+        raise SystemExit("Couldn't tell the period. Give --from and --to (YYYY-MM-DD).")
+
+    r = recon.reconcile(bank_side, xero_side, p_from, p_to,
+                        xero_opening=D(a.xero_opening) if a.xero_opening is not None else None,
+                        window_days=a.window)
+    out = client.dir / "recon" / f"{p_to:%Y-%m}"
+    out.mkdir(parents=True, exist_ok=True)
+    md = recon.to_markdown(r, client.setting("name", client.code))
+    (out / "recon.md").write_text(md)
+    import csv as _csv
+    with open(out / "worksheet.csv", "w", newline="") as f:
+        _csv.writer(f).writerows(recon.to_rows(r))
+    client.audit("recon", period=f"{p_from}..{p_to}", reconciled=r["reconciled"],
+                 difference=r["statement"]["difference"], bank_file=a.bank, xero_file=a.xero)
+    print(md.split("## Matched")[0].rstrip())
+    print(f"\nSaved: {out/'recon.md'} and {out/'worksheet.csv'}")
+
+
 # -----------------------------------------------------------------------------
 
 def main(argv=None):
@@ -303,6 +375,15 @@ def main(argv=None):
     sp = c("export-bills", cmd_export_bills, help="approved bills -> Xero import CSV"); sp.add_argument("ids", nargs="*"); sp.add_argument("--out")
     sp = c("export-bank", cmd_export_bank, help="bank statement -> Xero import CSV"); sp.add_argument("id"); sp.add_argument("--out")
     sp = c("corrections", cmd_corrections, help="coding corrections waiting to be learned"); sp.add_argument("--mark-learned", action="store_true")
+    sp = c("import-xero", cmd_import_xero, help="no API: load chart/contacts from Xero CSV exports")
+    sp.add_argument("--chart"); sp.add_argument("--contacts")
+    sp = c("recon", cmd_recon, help="month-end bank reconciliation from files (no API)")
+    sp.add_argument("--bank", required=True, help="bank statement document id, or the bank's CSV")
+    sp.add_argument("--xero", required=True, help="Xero Account Transactions export (xlsx/csv) for the bank account")
+    sp.add_argument("--from", dest="date_from"); sp.add_argument("--to", dest="date_to")
+    sp.add_argument("--xero-opening", help="Xero bank balance before the export's first date, if the export has no opening row")
+    sp.add_argument("--bank-opening"); sp.add_argument("--bank-closing")
+    sp.add_argument("--window", type=int, default=5, help="days a payment may take to clear (default 5)")
 
     a = p.parse_args(argv)
     try:

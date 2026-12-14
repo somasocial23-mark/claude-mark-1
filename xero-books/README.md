@@ -2,112 +2,143 @@
 
 A do-it-yourself version of what bookkeeping engines like tofu sell: Claude
 reads your documents, codes them with each client's rules, checks the results,
-learns from your corrections, and posts to Xero after you approve.
+learns from your corrections, and does the month-end bank reconciliation.
+**No paid Xero API needed.** It works from the files Xero lets you export for
+free. The API is optional.
 
-| tofu promise | here |
-|---|---|
-| **Collect** (email, WhatsApp, Drive, upload) | Drop files into `clients/<code>/inbox/` (point a synced Drive/Dropbox folder or an email-to-folder rule at it), or `books ingest`. Dedupes by file content. |
-| **Extract** | Claude Code reads each PDF and writes one JSON per invoice or statement (`process-inbox` skill). |
-| **Learn** (knowledge cards, corrections teach it) | `suppliers.yaml` + `rules.md` per client. Every coding change you make before approving is logged; the `learn-from-corrections` skill turns them into rule updates you confirm. |
-| **Check** (confidence, validation, duplicates) | `books check`: maths to the cent, GST at the Xero tax rate, accounts and tax types must exist, GST reg no present, supplier bank details or GST number changed, duplicates against Xero and locally, stale or future dates, round amounts, just-under-limit amounts, bank statement balance proof per line and page. |
-| **Publish after a person approves** | `books approve` (you only; Claude is blocked) records a hash of what you approved. `books publish` re-checks, asks Xero live whether the bill already exists, then posts it as a **DRAFT** bill with the PDF attached. Changed after approval means refused. |
-| "What needs my review?" in Claude | Ask Claude in this folder; it runs `books status` / `show`. |
+## 1. Get it onto your MacBook
 
-Bank statements become a Xero import CSV (`books export-bank`) only after the
-balance proof passes. Xero's bank-feed API is restricted to approved partners,
-so the import is a manual upload. Reconcile in Xero as usual.
-
-## Setup (once, about 15 minutes)
-
-You need: Python 3.10+, Claude Code, and a Xero login that can add apps.
+The code lives in your GitHub repo `claude-mark-1`, on branch
+`claude/eloquent-curie-8gqg9p`. In Terminal on the Mac:
 
 ```bash
+cd ~                                   # or wherever you keep projects
+git clone https://github.com/somasocial23-mark/claude-mark-1.git   # first time only
+cd claude-mark-1
+git fetch origin && git checkout claude/eloquent-curie-8gqg9p && git pull
 cd xero-books
-python -m pip install -r requirements.txt
-python -m pytest -q                 # 24 tests, no Xero needed
+python3 -m pip install -r requirements.txt
+python3 -m pytest -q                   # should say: 34 passed
 ```
+(Already have the repo? Skip the clone and just `cd` into it.)
 
-**1. Create a Xero app** at https://developer.xero.com/app/manage
-- Integration type: **Mobile or desktop app** (PKCE, no secret to store).
-  A "Web app" also works; then also `export XERO_CLIENT_SECRET=...`.
-- Redirect URI: `http://localhost:8723/callback`
-- Copy the client id: `export XERO_CLIENT_ID=...` (put it in your shell profile).
+Then open it in Claude: `claude` in that folder (Claude Code in Terminal), or
+the Claude desktop app's **Code** tab with the `xero-books` folder selected.
+The skills below appear as slash commands.
 
-**2. Log in and set up a client**
-```bash
-python -m books login                    # browser opens; tick your organisation(s)
-python -m books init-client cafe --name "Cafe Group Pte Ltd"
-python -m books connect cafe             # pick which Xero organisation is this client
-python -m books sync cafe                # chart, tax rates, suppliers, last 120 days of bills
-```
-If login fails with `invalid_scope`, your app uses Xero's newer granular
-scopes. Set e.g. `export XERO_SCOPES="offline_access accounting.invoices accounting.contacts.read accounting.settings.read accounting.attachments"`
-and log in again. Tokens are kept in `~/.config/xero-books/token.json`
-(outside the repo, readable only by you; Claude is denied access).
+## 2. Month-end bank reconciliation (no API)
 
-**3. Fill the knowledge card**: `clients/cafe/suppliers.yaml` and
-`rules.md`. Start with your top 10 suppliers. `clients/_example/` shows the shape.
+Each month you export two files and Claude does the rest.
 
-**4. Try it on a month you've already closed first.** Compare with your own
-result before you use it on live books.
+1. **Bank statement**: the PDF (Claude reads it and proves it adds up), or
+   your bank's CSV download.
+2. **Xero**: Accounting > Reports > **Account Transactions** > pick the bank
+   account > from the **start of last month** to the end of this month >
+   Export > Excel.
 
-## The monthly loop
+Drop both into `clients/<code>/inbox/` and ask Claude: `/month-end-recon <code> November`.
+Or run it yourself:
 
 ```bash
-cd xero-books && claude
+python3 -m books recon <code> --bank inbox/dbs-nov.csv --xero inbox/account-transactions.xlsx \
+    --from 2026-11-01 --to 2026-11-30 --bank-opening 25000 --bank-closing 25897.85
 ```
-Then, in Claude Code:
 
-1. `/process-inbox cafe`: Claude extracts and codes everything, runs the
-   checks and tells you what's ready and what needs you.
-2. `/review-queue cafe`: go through the flagged items together. You decide;
-   Claude edits.
-3. In your own terminal: `python -m books approve cafe all-ready`. You see
-   each bill and confirm it.
-4. In Claude: "publish the approved bills". Claude runs
-   `python -m books publish cafe`; Claude Code asks you first. Bills land in
-   Xero as drafts, ready for your usual approval there.
+You get `clients/<code>/recon/2026-11/recon.md` (the reconciliation statement
+plus to-do list) and `worksheet.csv` (every line, matched or not):
+
+| | SGD |
+|---|---:|
+| Balance per bank statement | 25,897.85 |
+| Less: payments in Xero not yet in bank | -1,688.00 |
+| **Adjusted bank balance** | **24,209.85** |
+| Balance per Xero | 24,234.85 |
+| Add/less: bank lines not yet in Xero (service charge) | -25.00 |
+| **Adjusted Xero balance** | **24,209.85** |
+| Difference | 0.00 |
+
+What it does: checks the bank statement adds up; matches bank lines to Xero
+by amount and date (within 5 days), including one deposit = several Xero
+receipts (e.g. a NETS batch) and the reverse; builds the statement; lists what
+to enter in Xero; flags old uncleared items, possible duplicates, and a bank
+line and Xero line that look like the same transaction with different amounts
+(a typo that would otherwise quietly "balance").
+
+What it doesn't do: click **Reconcile** inside Xero. Xero only allows that in
+its own screen (or via the API). The to-do list tells you exactly what to
+create or match there.
+
+Try it now on the fake sample data:
+```bash
+python3 -m books recon _example --bank clients/_example/samples/dbs-current-nov-2026.csv \
+    --xero clients/_example/samples/xero-account-transactions-dbs-oct-nov-2026.xlsx \
+    --from 2026-11-01 --to 2026-11-30 --bank-opening 25000 --bank-closing 25897.85
+```
+
+## 3. Bills (no API)
+
+```bash
+python3 -m books init-client cafe --name "Cafe Group Pte Ltd"
+python3 -m books import-xero cafe --chart chart.csv --contacts contacts.csv
+```
+Exports: Accounting > Chart of accounts > **Export**; Contacts > **Export**.
+Check `clients/cafe/xero/tax_rates.json` once: GST rates are guessed from the
+tax rate names (Standard-Rated = 9%).
+
+Then, in Claude:
+1. `/process-inbox cafe`: extracts and codes every PDF in `inbox/`, runs the
+   checks, and tells you what's ready and what needs you.
+2. `/review-queue cafe`: go through flagged items together.
+3. In your own terminal: `python3 -m books approve cafe all-ready` (you sign; Claude can't).
+4. `python3 -m books export-bills cafe` gives a CSV for Xero > Bills to pay > Import.
 5. `/learn-from-corrections cafe`: next month starts from what you fixed.
 6. Optional: `/chase-missing-docs cafe` drafts the WhatsApp and email to the client.
 
-No API access? `python -m books export-bills cafe` writes a Xero bill-import
-CSV of the approved bills instead (Business > Bills to pay > Import). Check
-the column layout against your org's template the first time.
+The checks: maths to the cent, GST at the right rate, only accounts and tax
+rates that exist in your Xero, GST registration number present, supplier bank
+details or GST number changed, duplicates, stale or future dates, round amounts
+and amounts just under your approval limit.
 
-## Safety model, and its limits
+## 4. Optional: the Xero API
 
-- **Claude prepares, you sign.** `.claude/settings.json` denies Claude
-  `books approve`, `books login`, `python -c`, curl/wget and web access, and
-  makes it ask before `publish`, `sync` and `reject`. Together that breaks the
-  "lethal trifecta": an agent reading untrusted PDFs has no way to send data
-  out and no way to approve its own work.
-- **The approval hash** makes any change after sign-off visible, and publish
-  refuses it. It's tamper-evident, not tamper-proof: anything that can run
-  arbitrary code as you could forge an approval. The permission rules are what
-  stop Claude from doing that, so don't run Claude with permissions bypassed in this folder.
-- **Xero side:** least-privilege scopes; only DRAFT or SUBMITTED bills, never
-  AUTHORISED; never creates contacts; idempotency key per approval so a retry
-  can't double-post; live duplicate check before every post.
-- **Client data:** `clients/*` is git-ignored except the fake `_example`.
-  Use Claude on a business plan (Team/Enterprise) with training off, get client
+If you ever want bills posted straight into Xero as drafts with the PDF
+attached, and duplicates checked live: create an app at
+developer.xero.com (Mobile or desktop app, redirect
+`http://localhost:8723/callback`), `export XERO_CLIENT_ID=...`, then
+`books login`, `books connect <code>`, `books sync <code>`, and
+`books publish <code>`. Everything else works the same.
+Xero charges for some API tiers; check your plan before you rely on it.
+
+## Safety
+
+- **Claude prepares, you sign.** `.claude/settings.json` blocks Claude from
+  `approve`, `login`, `python -c`, curl/wget and the web, and makes it ask
+  before `publish`, `sync` and `reject`. A poisoned PDF can't make it send data
+  out or approve its own work.
+- **Approval is hashed**: any change after you sign is caught and refused.
+  That's tamper-evident, not tamper-proof, so don't run Claude with
+  permissions bypassed in this folder.
+- **Client data stays out of git**: `clients/*` is ignored except the fake
+  `_example`. Use Claude on a business plan with training off, get client
   consent where PDPA requires it, and keep one client per Claude session.
-  `audit.jsonl` logs who approved, published and exported what, and when.
+- `audit.jsonl` per client logs who approved, exported, published and
+  reconciled what, and when.
 
 ## Not built (yet)
 
-- Email/WhatsApp ingestion. Use a forwarding rule or a synced folder into `inbox/`.
-- Credit notes, multi-currency revaluation, tracking categories, receipts/spend money.
-- Bank line coding and reconciliation (use Xero's bank rules).
-- Chat questions about live Xero data ("unpaid bills from X"). For that, add
-  Xero's official MCP server to Claude (read-only use recommended) alongside this.
+Email/WhatsApp collection (use a forwarding rule or a synced folder into
+`inbox/`), credit notes, multi-currency, tracking categories, receivables
+reconciliation.
 
 ## Files
 
 ```
-books/        the CLI: checks.py (rules), publish.py (approve, publish, CSV), xero.py (OAuth + API)
-.claude/      skills (process-inbox, review-queue, learn-from-corrections, chase-missing-docs) and permissions
-CLAUDE.md     how Claude must behave in this folder
-SCHEMA.md     the document JSON format
-clients/      one folder per client (git-ignored); _example is fake data to try things on
-tests/        pytest suite
+books/          checks.py (rules)  recon.py (bank rec)  xero_files.py (read exports)
+                publish.py (approve, export, publish)  xero.py (optional API)  cli.py
+.claude/        skills: process-inbox, review-queue, learn-from-corrections,
+                chase-missing-docs, month-end-recon; plus permissions
+CLAUDE.md       how Claude must behave in this folder
+SCHEMA.md       the document JSON format
+clients/        one folder per client (git-ignored); _example is fake data
+tests/          34 tests
 ```

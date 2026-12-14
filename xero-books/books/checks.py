@@ -177,7 +177,7 @@ def check_bill(doc: dict, ctx: Context) -> list[dict]:
     if name and not entry:
         add("review", "new_supplier", f"'{name}' is not in suppliers.yaml yet. Confirm and add it.")
     if ctx.contacts is None:
-        add("error", "not_synced", "No Xero contacts synced. Run: python -m books sync <client>")
+        add("error", "not_synced", "No Xero contacts loaded. Run: python -m books import-xero <client> --contacts <export.csv> (or sync, with the API)")
     elif name and not ctx.xero_contact(name):
         add("error", "no_xero_contact",
             f"No Xero contact matches '{name}'. Create it in Xero (or add xero_contact_id / an alias in suppliers.yaml), then sync.")
@@ -207,7 +207,7 @@ def check_bill(doc: dict, ctx: Context) -> list[dict]:
         if conf in ("low", "medium"):
             add("review", "low_confidence", f"{conf} confidence: {l.get('reason', '')}".strip(), where=i)
         if ctx.accounts is None:
-            add("error", "not_synced", "No chart of accounts synced", where=i)
+            add("error", "not_synced", "No chart of accounts loaded (import-xero --chart, or sync)", where=i)
         elif acc not in ctx.accounts:
             add("error", "unknown_account", f"Account '{acc}' is not in the chart", where=i)
         elif ctx.accounts[acc].get("Status", "ACTIVE") != "ACTIVE":

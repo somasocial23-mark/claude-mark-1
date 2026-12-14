@@ -8,7 +8,9 @@
       "Bash(python -m books corrections:*)",
       "Bash(python -m books export-bank:*)",
       "Bash(python -m books export-bills:*)",
-      "Bash(python -m pytest:*)"
+      "Bash(python -m pytest:*)",
+      "Bash(python -m books recon:*)",
+      "Bash(python -m books import-xero:*)"
     ],
     "ask": [
       "Bash(python -m books publish:*)",

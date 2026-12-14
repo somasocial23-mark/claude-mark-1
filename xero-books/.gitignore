@@ -10,3 +10,5 @@ clients/_example/*.jsonl
 .env
 __pycache__/
 .pytest_cache/
+!clients/_example/samples/*.csv
+clients/_example/recon/
